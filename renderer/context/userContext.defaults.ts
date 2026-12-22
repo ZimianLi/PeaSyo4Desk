@@ -1,5 +1,3 @@
-import { DEFAULT_ONIMUSHA_ASSIST_CONFIG } from "../lib/onimushaAssist";
-
 const isWebcodecDefaultPlatform = () => {
   if (typeof process !== "undefined" && typeof process.platform === "string") {
     if (process.platform === "linux") {
@@ -113,6 +111,18 @@ export const defaultSettings = {
   stream_touchpad_position: "center",
   stream_touchpad_scale: 1,
   stream_touchpad_opacity: 0.6,
-  onimusha_assist: DEFAULT_ONIMUSHA_ASSIST_CONFIG,
+  onimusha_assist: {
+    enabled: false,
+    autoKakei: true,
+    autoDodge: true,
+    kakeiButton: "l1",
+    dodgeButton: "circle",
+    pinkDelayMs: 80,
+    blueDelayMs: 80,
+    pulseMs: 55,
+    cooldownMs: 500,
+    sensitivity: 1.0,
+    rttCompensation: true,
+  },
   debug: false,
 };
