@@ -74,5 +74,18 @@
   "RTT": "RTT",
   "PL": "PL",
   "BT": "BT",
-  "DT": "DT"
+  "DT": "DT",
+  "Onimusha Assist": "鬼武者輔助",
+  "Pink Auto-Kakei": "粉光自動化勁",
+  "Blue Auto-Dodge": "藍光自動閃避",
+  "Pink Delay (ms)": "粉光延時 (ms)",
+  "Blue Delay (ms)": "藍光延時 (ms)",
+  "Assist Sensitivity": "檢測靈敏度",
+  "Pulse Duration (ms)": "按鍵時長 (ms)",
+  "RTT/2 Compensation": "自動扣除 RTT/2",
+  "Test Kakei Key": "測試化勁鍵",
+  "Test Dodge Key": "測試閃避鍵",
+  "Pink Label": "粉",
+  "Blue Label": "藍",
+  "Triggered Label": "觸發"
 }

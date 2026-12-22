@@ -59,6 +59,13 @@ import {
   createMicrophoneCapture,
   type MicrophoneCaptureController,
 } from "../../lib/microphoneCapture";
+import {
+  normalizeOnimushaAssistConfig,
+  WebCodecsVideoFrameSampler,
+  type AssistButtonName,
+  type OnimushaAssistConfig,
+  type OnimushaAssistStatus,
+} from "../../lib/onimushaAssist";
 import { useStreamMouseTouchpadFallback } from "../../lib/streamMouseTouchpadFallback";
 import {
   FSR_FRAGMENT_SHADER_SOURCE,
@@ -799,6 +806,14 @@ function StreamPage() {
     title: string;
     content: string;
   } | null>(null);
+  const [assistDrawerOpen, setAssistDrawerOpen] = useState(false);
+  const [onimushaAssistStatus, setOnimushaAssistStatus] =
+    useState<OnimushaAssistStatus | null>(null);
+
+  const onimushaAssistConfig = normalizeOnimushaAssistConfig(settings?.onimusha_assist);
+  const onimushaAssistConfigRef = useRef<OnimushaAssistConfig>(onimushaAssistConfig);
+  const onimushaAssistSamplerRef = useRef<WebCodecsVideoFrameSampler | null>(null);
+  const onimushaAssistMetricsSentAtRef = useRef(0);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const hdrCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -1020,6 +1035,7 @@ function StreamPage() {
   const handleActionBarDrawerOpenChange = useCallback(
     (open: boolean) => {
       actionBarDrawerOpenRef.current = open;
+      setAssistDrawerOpen(open);
       if (open) {
         markUserActivity();
       }
@@ -1241,9 +1257,81 @@ function StreamPage() {
     }
   };
 
+  const handleOnimushaAssistConfigChange = (patch: Partial<OnimushaAssistConfig>) => {
+    const nextConfig = normalizeOnimushaAssistConfig({
+      ...onimushaAssistConfig,
+      ...patch,
+    });
+    onimushaAssistConfigRef.current = nextConfig;
+    onimushaAssistSamplerRef.current?.setConfig(nextConfig);
+    Ipc.sendStreamAssistConfig(nextConfig);
+    setSettings({
+      ...settings,
+      onimusha_assist: nextConfig,
+    });
+  };
+
+  const handleOnimushaAssistTestButton = (button: AssistButtonName) => {
+    Ipc.sendStreamAssistTrigger({ forceTest: true, button });
+  };
+
   useEffect(() => {
     setBrightness(persistedBrightness);
   }, [persistedBrightness]);
+
+  useEffect(() => {
+    onimushaAssistConfigRef.current = onimushaAssistConfig;
+    if (!onimushaAssistSamplerRef.current) {
+      onimushaAssistSamplerRef.current = new WebCodecsVideoFrameSampler(onimushaAssistConfig);
+    } else {
+      onimushaAssistSamplerRef.current.setConfig(onimushaAssistConfig);
+    }
+    if (connectState === "connected") {
+      Ipc.sendStreamAssistConfig(onimushaAssistConfig);
+    }
+  }, [
+    connectState,
+    onimushaAssistConfig.enabled,
+    onimushaAssistConfig.autoKakei,
+    onimushaAssistConfig.autoDodge,
+    onimushaAssistConfig.kakeiButton,
+    onimushaAssistConfig.dodgeButton,
+    onimushaAssistConfig.pinkDelayMs,
+    onimushaAssistConfig.blueDelayMs,
+    onimushaAssistConfig.pulseMs,
+    onimushaAssistConfig.cooldownMs,
+    onimushaAssistConfig.sensitivity,
+    onimushaAssistConfig.rttCompensation,
+  ]);
+
+  useEffect(() => {
+    return () => {
+      onimushaAssistSamplerRef.current?.dispose();
+      onimushaAssistSamplerRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!assistDrawerOpen || connectState !== "connected" || !onimushaAssistConfig.enabled) {
+      return;
+    }
+    let cancelled = false;
+    const pollStatus = () => {
+      Ipc.send("app", "getAssistStatus")
+        .then((result: any) => {
+          if (!cancelled && result && typeof result === "object") {
+            setOnimushaAssistStatus(result as OnimushaAssistStatus);
+          }
+        })
+        .catch(() => undefined);
+    };
+    pollStatus();
+    const timer = setInterval(pollStatus, 250);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [assistDrawerOpen, connectState, onimushaAssistConfig.enabled]);
 
   useEffect(() => {
     const release = retainDualSenseHidBridge();
@@ -1945,6 +2033,7 @@ function StreamPage() {
   const destroyWebCodecsVideoDecoder = () => {
     clearDecodedVideoFrameQueue();
     flushRenderedDecodedVideoFrameRetireQueue(true);
+    onimushaAssistSamplerRef.current?.reset();
     webCodecsAwaitingKeyFrameRef.current = false;
     webCodecsTimestampUsRef.current = 0;
     webCodecsLastSampleIdRef.current = 0;
@@ -2041,6 +2130,31 @@ function StreamPage() {
     for (const hardwareAcceleration of hardwareAccelerationModes) {
       const decoder = new VideoDecoder({
         output: (frame) => {
+          const assistConfig = onimushaAssistConfigRef.current;
+          if (assistConfig.enabled && (assistConfig.autoKakei || assistConfig.autoDodge)) {
+            const sampler = onimushaAssistSamplerRef.current;
+            if (sampler) {
+              const detection = sampler.sampleVideoFrame(frame);
+              if (detection) {
+                const nowMs = Date.now();
+                if (
+                  detection.triggered ||
+                  (actionBarDrawerOpenRef.current &&
+                    nowMs - onimushaAssistMetricsSentAtRef.current >= 200)
+                ) {
+                  onimushaAssistMetricsSentAtRef.current = nowMs;
+                  Ipc.sendStreamAssistTrigger({
+                    kind: detection.triggered,
+                    pinkCount: detection.pinkCount,
+                    blueCount: detection.blueCount,
+                    pinkDelta: detection.pinkDelta,
+                    blueDelta: detection.blueDelta,
+                    processUs: detection.processUs,
+                  });
+                }
+              }
+            }
+          }
           enqueueDecodedVideoFrame(frame);
         },
         error: (error) => {
@@ -4917,6 +5031,10 @@ function StreamPage() {
             performanceOpacity={performanceOpacity}
             onPerformanceOpacityChange={handlePerformanceOpacityChange}
             onDrawerOpenChange={handleActionBarDrawerOpenChange}
+            onimushaAssistConfig={onimushaAssistConfig}
+            onimushaAssistStatus={onimushaAssistStatus}
+            onOnimushaAssistConfigChange={handleOnimushaAssistConfigChange}
+            onOnimushaAssistTestButton={handleOnimushaAssistTestButton}
           />
         )
       }

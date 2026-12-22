@@ -1,3 +1,5 @@
+import { DEFAULT_ONIMUSHA_ASSIST_CONFIG } from "../lib/onimushaAssist";
+
 const isWebcodecDefaultPlatform = () => {
   if (typeof process !== "undefined" && typeof process.platform === "string") {
     if (process.platform === "linux") {
@@ -111,5 +113,6 @@ export const defaultSettings = {
   stream_touchpad_position: "center",
   stream_touchpad_scale: 1,
   stream_touchpad_opacity: 0.6,
+  onimusha_assist: DEFAULT_ONIMUSHA_ASSIST_CONFIG,
   debug: false,
 };

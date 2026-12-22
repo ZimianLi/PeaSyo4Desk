@@ -73,6 +73,14 @@ export default class Ipc {
             StreamSessionManager.notifyVideoFrameRendered(sampleId)
         })
 
+        ipcMain.on("stream-assist-config", (_event, config) => {
+            StreamSessionManager.setAssistConfig(config)
+        })
+
+        ipcMain.on("stream-assist-trigger", (_event, payload) => {
+            StreamSessionManager.triggerAssistPulse(payload)
+        })
+
         ipcMain.on("stream-keyboard-command", (_event, command) => {
             StreamSessionManager.sendKeyboardCommand(command)
         })

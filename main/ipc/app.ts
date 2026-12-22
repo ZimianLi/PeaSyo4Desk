@@ -2415,6 +2415,14 @@ export default class IpcApp extends IpcBase {
     return Promise.resolve(StreamSessionManager.getPerformanceStats());
   }
 
+  getAssistStatus() {
+    return Promise.resolve(StreamSessionManager.getAssistStatus());
+  }
+
+  setAssistConfig(data: any) {
+    return Promise.resolve(StreamSessionManager.setAssistConfig(data));
+  }
+
   gotoBedAndStopStreamSession() {
     return StreamSessionManager.gotoBedAndStop(true);
   }

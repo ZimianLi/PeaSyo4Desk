@@ -73,6 +73,14 @@ export const Preload = {
         ipcRenderer.send("stream-video-rendered", sampleId)
     },
 
+    sendStreamAssistConfig(config){
+        ipcRenderer.send("stream-assist-config", config)
+    },
+
+    sendStreamAssistTrigger(payload){
+        ipcRenderer.send("stream-assist-trigger", payload)
+    },
+
     sendStreamKeyboardCommand(command){
         ipcRenderer.send("stream-keyboard-command", command)
     },

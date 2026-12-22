@@ -74,6 +74,32 @@ export default {
     return false;
   },
 
+  sendStreamAssistConfig(config) {
+    if (window.PeaSyo === undefined) {
+      window.PeaSyo = this.websocketFallbackApi();
+    }
+
+    if (typeof window.PeaSyo.sendStreamAssistConfig === "function") {
+      window.PeaSyo.sendStreamAssistConfig(config);
+      return true;
+    }
+
+    return false;
+  },
+
+  sendStreamAssistTrigger(payload) {
+    if (window.PeaSyo === undefined) {
+      window.PeaSyo = this.websocketFallbackApi();
+    }
+
+    if (typeof window.PeaSyo.sendStreamAssistTrigger === "function") {
+      window.PeaSyo.sendStreamAssistTrigger(payload);
+      return true;
+    }
+
+    return false;
+  },
+
   sendStreamKeyboardCommand(command) {
     if (window.PeaSyo === undefined) {
       window.PeaSyo = this.websocketFallbackApi();
@@ -165,6 +191,12 @@ export default {
         return false;
       },
       sendStreamVideoFrameRendered() {
+        return false;
+      },
+      sendStreamAssistConfig() {
+        return false;
+      },
+      sendStreamAssistTrigger() {
         return false;
       },
       sendStreamKeyboardCommand() {

@@ -17,6 +17,10 @@ import {
   startVerboseStreamLog,
   type VerboseStreamLogger,
 } from "./verboseLogger";
+import {
+  OnimushaAssistController,
+  type AssistTriggerPayload,
+} from "./onimushaAssist";
 
 const IS_WINDOWS = process.platform === "win32";
 const IS_MACOS = process.platform === "darwin";
@@ -146,6 +150,7 @@ type StreamSessionSettings = {
   native_gamepad_maping?: unknown;
   keyboard?: unknown;
   log_verbose?: unknown;
+  onimusha_assist?: unknown;
 };
 
 type ClientVideoCapabilities = {
@@ -1595,10 +1600,24 @@ const mergeAxisInput = (primary: number, secondary: number) => {
   return Math.abs(primary) >= Math.abs(secondary) ? primary : secondary;
 };
 
+const onimushaAssist = new OnimushaAssistController({
+  onOverlayChange: (reason) => applyEffectiveControllerState(reason),
+  getRttMs: () => {
+    try {
+      return Number(streamSession?.getPerformanceStats?.()?.rtt || 0);
+    } catch {
+      return 0;
+    }
+  },
+  onLog: (message) => log("[onimusha-assist]", message),
+});
+
 const buildEffectiveControllerState = (): ControllerStateSnapshot => {
+  const assistButtons = onimushaAssist.getOverlayButtonsMask();
   if (controllerKernel !== "node") {
     return {
       ...frontendControllerState,
+      buttons: (frontendControllerState.buttons | assistButtons) >>> 0,
       touches: [
         { ...frontendControllerState.touches[0] },
         { ...frontendControllerState.touches[1] },
@@ -1607,7 +1626,7 @@ const buildEffectiveControllerState = (): ControllerStateSnapshot => {
   }
 
   const merged: ControllerStateSnapshot = {
-    buttons: (frontendControllerState.buttons | nodeControllerState.buttons) >>> 0,
+    buttons: (frontendControllerState.buttons | nodeControllerState.buttons | assistButtons) >>> 0,
     l2State: Math.max(frontendControllerState.l2State, nodeControllerState.l2State),
     r2State: Math.max(frontendControllerState.r2State, nodeControllerState.r2State),
     leftX: mergeAxisInput(frontendControllerState.leftX, nodeControllerState.leftX),
@@ -3468,6 +3487,7 @@ const dispatchHapticsFrameAsRumble = (frame: any, frameSeq: number) => {
 const cleanupSessionOnly = () => {
   clearDelayedControllerResetRetry();
   clearDeferredKeyboardEnable();
+  onimushaAssist.reset();
   for (const socket of wsClients) {
     releaseClientPressedButtons(socket, "session-stop");
   }
@@ -3898,6 +3918,10 @@ const startSession = async (args: StartStreamSessionArgs) => {
 
     activeSteamOsWebCodecsProfile = resolveSteamOsWebCodecsProfile(args.steamOsWebCodecsProfile);
     configureControllerKernel(args.settings);
+    onimushaAssist.reset();
+    if (args.settings?.onimusha_assist !== undefined) {
+      onimushaAssist.setConfig(args.settings.onimusha_assist);
+    }
     const sessionOptions = buildSessionOptions(args);
     log("resolved webcodec session options", {
       wsPort: wsInfo.port,
@@ -3976,6 +4000,18 @@ const startSession = async (args: StartStreamSessionArgs) => {
   }
 };
 
+const setAssistConfig = (config: unknown) => {
+  return onimushaAssist.setConfig(config);
+};
+
+const getAssistStatus = () => {
+  return onimushaAssist.getStatus();
+};
+
+const triggerAssistPulse = (payload: AssistTriggerPayload) => {
+  return onimushaAssist.triggerExternal(payload);
+};
+
 export const StreamSessionService = {
   attachStreamWebContents,
   startSocketServer,
@@ -3988,6 +4024,9 @@ export const StreamSessionService = {
   pushMicrophonePcm,
   triggerNativeGamepadRumble,
   notifyVideoFrameRendered,
+  setAssistConfig,
+  getAssistStatus,
+  triggerAssistPulse,
   stopSession,
   gotoBedAndStop,
   getPerformanceStats,

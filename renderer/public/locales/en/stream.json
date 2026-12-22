@@ -74,5 +74,18 @@
   "RTT": "RTT",
   "PL": "PL",
   "BT": "BT",
-  "DT": "DT"
+  "DT": "DT",
+  "Onimusha Assist": "Onimusha Assist",
+  "Pink Auto-Kakei": "Pink Auto-Kakei",
+  "Blue Auto-Dodge": "Blue Auto-Dodge",
+  "Pink Delay (ms)": "Pink Delay (ms)",
+  "Blue Delay (ms)": "Blue Delay (ms)",
+  "Assist Sensitivity": "Sensitivity",
+  "Pulse Duration (ms)": "Pulse (ms)",
+  "RTT/2 Compensation": "RTT/2 Compensation",
+  "Test Kakei Key": "Test Kakei Key",
+  "Test Dodge Key": "Test Dodge Key",
+  "Pink Label": "Pink",
+  "Blue Label": "Blue",
+  "Triggered Label": "Triggered"
 }

@@ -84,6 +84,17 @@ export const StreamSessionManager = {
   notifyVideoFrameRendered(sampleId?: number) {
     (getActiveService() as any).notifyVideoFrameRendered(sampleId);
   },
+  setAssistConfig(config: any) {
+    const ffmpegResult = (services.ffmpeg as any).setAssistConfig(config);
+    const webcodecResult = (services.webcodec as any).setAssistConfig(config);
+    return activeMode === "webcodec" ? webcodecResult : ffmpegResult;
+  },
+  getAssistStatus() {
+    return (getActiveService() as any).getAssistStatus();
+  },
+  triggerAssistPulse(payload: any) {
+    return (getActiveService() as any).triggerAssistPulse(payload);
+  },
   getPerformanceStats() {
     return getActiveService().getPerformanceStats();
   },
