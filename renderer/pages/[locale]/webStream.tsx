@@ -61,7 +61,7 @@ import {
 } from "../../lib/microphoneCapture";
 import {
   normalizeOnimushaAssistConfig,
-  WebCodecsVideoFrameSampler,
+  WebCodecsModelSampler,
   type AssistButtonName,
   type OnimushaAssistConfig,
   type OnimushaAssistStatus,
@@ -812,7 +812,7 @@ function StreamPage() {
 
   const onimushaAssistConfig = normalizeOnimushaAssistConfig(settings?.onimusha_assist);
   const onimushaAssistConfigRef = useRef<OnimushaAssistConfig>(onimushaAssistConfig);
-  const onimushaAssistSamplerRef = useRef<WebCodecsVideoFrameSampler | null>(null);
+  const onimushaAssistSamplerRef = useRef<WebCodecsModelSampler | null>(null);
   const onimushaAssistMetricsSentAtRef = useRef(0);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -1282,9 +1282,17 @@ function StreamPage() {
   useEffect(() => {
     onimushaAssistConfigRef.current = onimushaAssistConfig;
     if (!onimushaAssistSamplerRef.current) {
-      onimushaAssistSamplerRef.current = new WebCodecsVideoFrameSampler(onimushaAssistConfig);
+      onimushaAssistSamplerRef.current = new WebCodecsModelSampler(onimushaAssistConfig);
     } else {
       onimushaAssistSamplerRef.current.setConfig(onimushaAssistConfig);
+    }
+    if (onimushaAssistConfig.enabled && !onimushaAssistSamplerRef.current.isLoaded()) {
+      void onimushaAssistSamplerRef.current.ensureLoaded().then((ok) => {
+        Ipc.sendStreamAssistTrigger({
+          modelLoaded: ok,
+          modelError: onimushaAssistSamplerRef.current?.getError() || null,
+        });
+      });
     }
     if (connectState === "connected") {
       Ipc.sendStreamAssistConfig(onimushaAssistConfig);
@@ -1293,14 +1301,17 @@ function StreamPage() {
     connectState,
     onimushaAssistConfig.enabled,
     onimushaAssistConfig.autoKakei,
-    onimushaAssistConfig.autoDodge,
     onimushaAssistConfig.kakeiButton,
+    onimushaAssistConfig.autoIssen,
+    onimushaAssistConfig.issenButton,
+    onimushaAssistConfig.issenExtraDelayMs,
+    onimushaAssistConfig.autoBlueDodge,
     onimushaAssistConfig.dodgeButton,
-    onimushaAssistConfig.pinkDelayMs,
-    onimushaAssistConfig.blueDelayMs,
+    onimushaAssistConfig.threshold,
+    onimushaAssistConfig.triggerDelayMs,
     onimushaAssistConfig.pulseMs,
     onimushaAssistConfig.cooldownMs,
-    onimushaAssistConfig.sensitivity,
+    onimushaAssistConfig.yieldOnPlayerAttack,
     onimushaAssistConfig.rttCompensation,
   ]);
 
@@ -2131,9 +2142,14 @@ function StreamPage() {
       const decoder = new VideoDecoder({
         output: (frame) => {
           const assistConfig = onimushaAssistConfigRef.current;
-          if (assistConfig.enabled && (assistConfig.autoKakei || assistConfig.autoDodge)) {
+          if (
+            assistConfig.enabled &&
+            (assistConfig.autoKakei ||
+              assistConfig.autoIssen ||
+              assistConfig.autoBlueDodge)
+          ) {
             const sampler = onimushaAssistSamplerRef.current;
-            if (sampler) {
+            if (sampler && sampler.isLoaded()) {
               const detection = sampler.sampleVideoFrame(frame);
               if (detection) {
                 const nowMs = Date.now();
@@ -2144,12 +2160,13 @@ function StreamPage() {
                 ) {
                   onimushaAssistMetricsSentAtRef.current = nowMs;
                   Ipc.sendStreamAssistTrigger({
-                    kind: detection.triggered,
-                    pinkCount: detection.pinkCount,
-                    blueCount: detection.blueCount,
-                    pinkDelta: detection.pinkDelta,
-                    blueDelta: detection.blueDelta,
-                    processUs: detection.processUs,
+                    triggered: detection.triggered,
+                    prob: detection.prob,
+                    inferUs: detection.inferUs,
+                    brightPink: detection.brightPink,
+                    brightBlue: detection.brightBlue,
+                    modelLoaded: true,
+                    modelError: null,
                   });
                 }
               }

@@ -1,0 +1,151 @@
+{
+  "name": "GanryuKakeiNet",
+  "version": "1.0.0",
+  "inputWidth": 80,
+  "inputHeight": 45,
+  "inputChannels": 10,
+  "temporalStepMs": 66.66666666666667,
+  "totalFloats": 18981,
+  "weightsFile": "model.bin",
+  "parityRefFile": "parity_ref.bin",
+  "parityExpectedProb": 0.9271502494812012,
+  "layers": [
+    {
+      "name": "stem",
+      "kind": "conv3x3",
+      "inCh": 10,
+      "outCh": 12,
+      "stride": 2,
+      "wOffset": 0,
+      "wLen": 1080,
+      "bOffset": 1080,
+      "bLen": 12
+    },
+    {
+      "name": "b1_dw",
+      "kind": "dwconv3x3",
+      "inCh": 12,
+      "outCh": 12,
+      "stride": 2,
+      "wOffset": 1092,
+      "wLen": 108,
+      "bOffset": 1200,
+      "bLen": 12
+    },
+    {
+      "name": "b1_pw",
+      "kind": "pwconv1x1",
+      "inCh": 12,
+      "outCh": 24,
+      "stride": 1,
+      "wOffset": 1212,
+      "wLen": 288,
+      "bOffset": 1500,
+      "bLen": 24
+    },
+    {
+      "name": "b2_dw",
+      "kind": "dwconv3x3",
+      "inCh": 24,
+      "outCh": 24,
+      "stride": 1,
+      "wOffset": 1524,
+      "wLen": 216,
+      "bOffset": 1740,
+      "bLen": 24
+    },
+    {
+      "name": "b2_pw",
+      "kind": "pwconv1x1",
+      "inCh": 24,
+      "outCh": 40,
+      "stride": 1,
+      "wOffset": 1764,
+      "wLen": 960,
+      "bOffset": 2724,
+      "bLen": 40
+    },
+    {
+      "name": "b3_dw",
+      "kind": "dwconv3x3",
+      "inCh": 40,
+      "outCh": 40,
+      "stride": 2,
+      "wOffset": 2764,
+      "wLen": 360,
+      "bOffset": 3124,
+      "bLen": 40
+    },
+    {
+      "name": "b3_pw",
+      "kind": "pwconv1x1",
+      "inCh": 40,
+      "outCh": 56,
+      "stride": 1,
+      "wOffset": 3164,
+      "wLen": 2240,
+      "bOffset": 5404,
+      "bLen": 56
+    },
+    {
+      "name": "b4_dw",
+      "kind": "dwconv3x3",
+      "inCh": 56,
+      "outCh": 56,
+      "stride": 2,
+      "wOffset": 5460,
+      "wLen": 504,
+      "bOffset": 5964,
+      "bLen": 56
+    },
+    {
+      "name": "b4_pw",
+      "kind": "pwconv1x1",
+      "inCh": 56,
+      "outCh": 64,
+      "stride": 1,
+      "wOffset": 6020,
+      "wLen": 3584,
+      "bOffset": 9604,
+      "bLen": 64
+    },
+    {
+      "name": "fc1",
+      "kind": "linear_relu",
+      "inCh": 192,
+      "outCh": 48,
+      "stride": 1,
+      "wOffset": 9668,
+      "wLen": 9216,
+      "bOffset": 18884,
+      "bLen": 48
+    },
+    {
+      "name": "fc2",
+      "kind": "linear_sigmoid",
+      "inCh": 48,
+      "outCh": 1,
+      "stride": 1,
+      "wOffset": 18932,
+      "wLen": 48,
+      "bOffset": 18980,
+      "bLen": 1
+    }
+  ],
+  "recommendedThreshold": 0.75,
+  "recommendedConfirmFrames": 1,
+  "validationVideo": "v4_z71R",
+  "validationAuroc": 0.8409,
+  "validationRecall": 0.8302,
+  "validationPrecision": 0.9888,
+  "validationFpPerMin": 1.05,
+  "validationF1": 0.9026,
+  "trainVideos": [
+    "v1_Uy4E",
+    "v2_YhHS",
+    "v3_hUeV",
+    "v5_LjHp",
+    "v6_cqYR"
+  ],
+  "params": 19637
+}

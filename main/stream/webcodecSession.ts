@@ -1613,6 +1613,11 @@ const onimushaAssist = new OnimushaAssistController({
 });
 
 const buildEffectiveControllerState = (): ControllerStateSnapshot => {
+  const playerButtons =
+    controllerKernel !== "node"
+      ? frontendControllerState.buttons >>> 0
+      : (frontendControllerState.buttons | nodeControllerState.buttons) >>> 0;
+  onimushaAssist.observePlayerButtons(playerButtons);
   const assistButtons = onimushaAssist.getOverlayButtonsMask();
   if (controllerKernel !== "node") {
     return {
@@ -1626,7 +1631,7 @@ const buildEffectiveControllerState = (): ControllerStateSnapshot => {
   }
 
   const merged: ControllerStateSnapshot = {
-    buttons: (frontendControllerState.buttons | nodeControllerState.buttons | assistButtons) >>> 0,
+    buttons: (playerButtons | assistButtons) >>> 0,
     l2State: Math.max(frontendControllerState.l2State, nodeControllerState.l2State),
     r2State: Math.max(frontendControllerState.r2State, nodeControllerState.r2State),
     leftX: mergeAxisInput(frontendControllerState.leftX, nodeControllerState.leftX),

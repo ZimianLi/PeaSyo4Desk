@@ -23,6 +23,10 @@ extraResources:
     filter:
       - "*/ffmpeg"
       - "*/ffmpeg.exe"
+  - from: renderer/public/models
+    to: models
+    filter:
+      - "**/*"
 publish:
 - github
 

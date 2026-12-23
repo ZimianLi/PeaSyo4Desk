@@ -304,9 +304,24 @@ function ActionBar(props: ActionBarProps) {
 
                         {props.onimushaAssistConfig.enabled ? (
                           <div className="flex flex-col gap-3 text-xs">
+                            <div className="flex items-center justify-between border-t border-default-100 pt-2">
+                              <span className="text-default-500">{t("AI Model")}</span>
+                              <span
+                                className={
+                                  props.onimushaAssistStatus?.modelLoaded
+                                    ? "text-success font-medium"
+                                    : "text-warning font-medium"
+                                }
+                              >
+                                {props.onimushaAssistStatus?.modelLoaded
+                                  ? t("Model Ready")
+                                  : props.onimushaAssistStatus?.modelError || t("Model Loading")}
+                              </span>
+                            </div>
+
                             <div className="flex flex-col gap-1.5 border-t border-default-100 pt-2">
                               <div className="flex items-center justify-between">
-                                <span>{t("Pink Auto-Kakei")}</span>
+                                <span>{t("AI Auto-Kakei")}</span>
                                 <Switch
                                   size="sm"
                                   isSelected={!!props.onimushaAssistConfig.autoKakei}
@@ -341,100 +356,151 @@ function ActionBar(props: ActionBarProps) {
                                   </Button>
                                 ))}
                               </div>
-                              <Slider
-                                label={t("Pink Delay (ms)")}
-                                size="sm"
-                                step={10}
-                                minValue={0}
-                                maxValue={300}
-                                value={props.onimushaAssistConfig.pinkDelayMs}
-                                onChange={(val) => {
-                                  const raw = Array.isArray(val) ? Number(val[0]) : Number(val);
-                                  if (Number.isFinite(raw)) {
-                                    props.onOnimushaAssistConfigChange?.({ pinkDelayMs: raw });
-                                  }
-                                }}
-                              />
-                              <div className="text-right text-[11px] text-default-400">
-                                {props.onimushaAssistConfig.pinkDelayMs} ms
-                              </div>
                             </div>
 
                             <div className="flex flex-col gap-1.5 border-t border-default-100 pt-2">
                               <div className="flex items-center justify-between">
-                                <span>{t("Blue Auto-Dodge")}</span>
+                                <span>{t("Enable Auto-Issen")}</span>
                                 <Switch
                                   size="sm"
-                                  isSelected={!!props.onimushaAssistConfig.autoDodge}
-                                  onValueChange={(autoDodge) =>
-                                    props.onOnimushaAssistConfigChange?.({ autoDodge })
+                                  isSelected={!!props.onimushaAssistConfig.autoIssen}
+                                  onValueChange={(autoIssen) =>
+                                    props.onOnimushaAssistConfigChange?.({ autoIssen })
                                   }
                                 />
                               </div>
-                              <div className="flex flex-wrap gap-1">
-                                {DODGE_BUTTON_OPTIONS.map((opt) => (
-                                  <Button
-                                    key={`dodge-${opt.value}`}
+                              <div className="text-[11px] text-default-400">
+                                {t("Auto-Issen Hint")}
+                              </div>
+                              {props.onimushaAssistConfig.autoIssen ? (
+                                <>
+                                  <div className="flex flex-wrap gap-1">
+                                    {KAKEI_BUTTON_OPTIONS.map((opt) => (
+                                      <Button
+                                        key={`issen-${opt.value}`}
+                                        size="sm"
+                                        className="h-6 min-w-8 px-1.5 text-xs"
+                                        variant={
+                                          props.onimushaAssistConfig?.issenButton === opt.value
+                                            ? "solid"
+                                            : "bordered"
+                                        }
+                                        color={
+                                          props.onimushaAssistConfig?.issenButton === opt.value
+                                            ? "warning"
+                                            : "default"
+                                        }
+                                        onPress={() =>
+                                          props.onOnimushaAssistConfigChange?.({
+                                            issenButton: opt.value,
+                                          })
+                                        }
+                                      >
+                                        {opt.label}
+                                      </Button>
+                                    ))}
+                                  </div>
+                                  <Slider
+                                    label={t("Issen Extra Delay (ms)")}
                                     size="sm"
-                                    className="h-6 min-w-8 px-1.5 text-xs"
-                                    variant={
-                                      props.onimushaAssistConfig?.dodgeButton === opt.value
-                                        ? "solid"
-                                        : "bordered"
-                                    }
-                                    color={
-                                      props.onimushaAssistConfig?.dodgeButton === opt.value
-                                        ? "primary"
-                                        : "default"
-                                    }
-                                    onPress={() =>
-                                      props.onOnimushaAssistConfigChange?.({
-                                        dodgeButton: opt.value,
-                                      })
-                                    }
-                                  >
-                                    {opt.label}
-                                  </Button>
-                                ))}
-                              </div>
-                              <Slider
-                                label={t("Blue Delay (ms)")}
-                                size="sm"
-                                step={10}
-                                minValue={0}
-                                maxValue={300}
-                                value={props.onimushaAssistConfig.blueDelayMs}
-                                onChange={(val) => {
-                                  const raw = Array.isArray(val) ? Number(val[0]) : Number(val);
-                                  if (Number.isFinite(raw)) {
-                                    props.onOnimushaAssistConfigChange?.({ blueDelayMs: raw });
+                                    step={10}
+                                    minValue={0}
+                                    maxValue={150}
+                                    value={props.onimushaAssistConfig.issenExtraDelayMs}
+                                    onChange={(val) => {
+                                      const raw = Array.isArray(val) ? Number(val[0]) : Number(val);
+                                      if (Number.isFinite(raw)) {
+                                        props.onOnimushaAssistConfigChange?.({
+                                          issenExtraDelayMs: raw,
+                                        });
+                                      }
+                                    }}
+                                  />
+                                  <div className="text-right text-[11px] text-default-400">
+                                    {props.onimushaAssistConfig.issenExtraDelayMs} ms
+                                  </div>
+                                </>
+                              ) : null}
+                            </div>
+
+                            <div className="flex flex-col gap-1.5 border-t border-default-100 pt-2">
+                              <div className="flex items-center justify-between">
+                                <span>{t("Blue Auto-Dodge (AI Gated)")}</span>
+                                <Switch
+                                  size="sm"
+                                  isSelected={!!props.onimushaAssistConfig.autoBlueDodge}
+                                  onValueChange={(autoBlueDodge) =>
+                                    props.onOnimushaAssistConfigChange?.({ autoBlueDodge })
                                   }
-                                }}
-                              />
-                              <div className="text-right text-[11px] text-default-400">
-                                {props.onimushaAssistConfig.blueDelayMs} ms
+                                />
                               </div>
+                              {props.onimushaAssistConfig.autoBlueDodge ? (
+                                <div className="flex flex-wrap gap-1">
+                                  {DODGE_BUTTON_OPTIONS.map((opt) => (
+                                    <Button
+                                      key={`dodge-${opt.value}`}
+                                      size="sm"
+                                      className="h-6 min-w-8 px-1.5 text-xs"
+                                      variant={
+                                        props.onimushaAssistConfig?.dodgeButton === opt.value
+                                          ? "solid"
+                                          : "bordered"
+                                      }
+                                      color={
+                                        props.onimushaAssistConfig?.dodgeButton === opt.value
+                                          ? "primary"
+                                          : "default"
+                                      }
+                                      onPress={() =>
+                                        props.onOnimushaAssistConfigChange?.({
+                                          dodgeButton: opt.value,
+                                        })
+                                      }
+                                    >
+                                      {opt.label}
+                                    </Button>
+                                  ))}
+                                </div>
+                              ) : null}
                             </div>
 
                             <div className="flex flex-col gap-1.5 border-t border-default-100 pt-2">
                               <Slider
-                                label={t("Assist Sensitivity")}
+                                label={t("Confidence Threshold")}
                                 size="sm"
-                                step={0.1}
-                                minValue={0.5}
-                                maxValue={2.0}
-                                value={props.onimushaAssistConfig.sensitivity}
+                                step={0.05}
+                                minValue={0.35}
+                                maxValue={0.95}
+                                value={props.onimushaAssistConfig.threshold}
                                 onChange={(val) => {
                                   const raw = Array.isArray(val) ? Number(val[0]) : Number(val);
                                   if (Number.isFinite(raw)) {
                                     props.onOnimushaAssistConfigChange?.({
-                                      sensitivity: Math.round(raw * 10) / 10,
+                                      threshold: Math.round(raw * 100) / 100,
                                     });
                                   }
                                 }}
                               />
                               <div className="text-right text-[11px] text-default-400">
-                                {props.onimushaAssistConfig.sensitivity.toFixed(1)}x
+                                {Math.round(props.onimushaAssistConfig.threshold * 100)}%
+                              </div>
+
+                              <Slider
+                                label={t("Extra Delay (ms)")}
+                                size="sm"
+                                step={10}
+                                minValue={0}
+                                maxValue={200}
+                                value={props.onimushaAssistConfig.triggerDelayMs}
+                                onChange={(val) => {
+                                  const raw = Array.isArray(val) ? Number(val[0]) : Number(val);
+                                  if (Number.isFinite(raw)) {
+                                    props.onOnimushaAssistConfigChange?.({ triggerDelayMs: raw });
+                                  }
+                                }}
+                              />
+                              <div className="text-right text-[11px] text-default-400">
+                                {props.onimushaAssistConfig.triggerDelayMs} ms
                               </div>
 
                               <Slider
@@ -456,6 +522,17 @@ function ActionBar(props: ActionBarProps) {
                               </div>
 
                               <div className="flex items-center justify-between pt-1">
+                                <span>{t("Yield on Attack")}</span>
+                                <Switch
+                                  size="sm"
+                                  isSelected={!!props.onimushaAssistConfig.yieldOnPlayerAttack}
+                                  onValueChange={(yieldOnPlayerAttack) =>
+                                    props.onOnimushaAssistConfigChange?.({ yieldOnPlayerAttack })
+                                  }
+                                />
+                              </div>
+
+                              <div className="flex items-center justify-between pt-1">
                                 <span>{t("RTT/2 Compensation")}</span>
                                 <Switch
                                   size="sm"
@@ -468,12 +545,12 @@ function ActionBar(props: ActionBarProps) {
                             </div>
 
                             {props.onOnimushaAssistTestButton ? (
-                              <div className="flex gap-2 border-t border-default-100 pt-2">
+                              <div className="flex gap-1.5 border-t border-default-100 pt-2">
                                 <Button
                                   size="sm"
                                   variant="flat"
                                   color="secondary"
-                                  className="flex-1 h-7 text-xs"
+                                  className="flex-1 h-7 min-w-0 px-1 text-[11px]"
                                   onPress={() =>
                                     props.onOnimushaAssistTestButton?.(
                                       props.onimushaAssistConfig!.kakeiButton
@@ -485,8 +562,21 @@ function ActionBar(props: ActionBarProps) {
                                 <Button
                                   size="sm"
                                   variant="flat"
+                                  color="warning"
+                                  className="flex-1 h-7 min-w-0 px-1 text-[11px]"
+                                  onPress={() =>
+                                    props.onOnimushaAssistTestButton?.(
+                                      props.onimushaAssistConfig!.issenButton
+                                    )
+                                  }
+                                >
+                                  {t("Test Issen Key")}
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="flat"
                                   color="primary"
-                                  className="flex-1 h-7 text-xs"
+                                  className="flex-1 h-7 min-w-0 px-1 text-[11px]"
                                   onPress={() =>
                                     props.onOnimushaAssistTestButton?.(
                                       props.onimushaAssistConfig!.dodgeButton
@@ -501,17 +591,23 @@ function ActionBar(props: ActionBarProps) {
                             {props.onimushaAssistStatus ? (
                               <div className="rounded bg-default-100 p-2 font-mono text-[11px] leading-relaxed text-default-600">
                                 <div>
-                                  {t("Pink Label")}: {props.onimushaAssistStatus.pinkCount} (+
-                                  {props.onimushaAssistStatus.pinkDelta.toFixed(0)}) |{" "}
-                                  {t("Blue Label")}: {props.onimushaAssistStatus.blueCount} (+
-                                  {props.onimushaAssistStatus.blueDelta.toFixed(0)})
+                                  {t("Threat Label")}:{" "}
+                                  {Math.round(props.onimushaAssistStatus.lastProb * 100)}% (
+                                  {t("Peak Label")}{" "}
+                                  {Math.round(props.onimushaAssistStatus.peakProb * 100)}%)
                                 </div>
                                 <div>
-                                  {t("Triggered Label")}: {t("Pink Label")}
-                                  {props.onimushaAssistStatus.pinkTriggers}/
-                                  {t("Blue Label")}
-                                  {props.onimushaAssistStatus.blueTriggers} |{" "}
-                                  {(props.onimushaAssistStatus.avgProcessUs / 1000).toFixed(2)}ms
+                                  {t("Pink Core")}: {props.onimushaAssistStatus.lastBrightPink} |{" "}
+                                  {t("Blue Core")}: {props.onimushaAssistStatus.lastBrightBlue}
+                                </div>
+                                <div>
+                                  {t("Kakei Short")}
+                                  {props.onimushaAssistStatus.kakeiTriggers}/
+                                  {t("Issen Short")}
+                                  {props.onimushaAssistStatus.issenTriggers}/
+                                  {t("Dodge Short")}
+                                  {props.onimushaAssistStatus.dodgeTriggers} |{" "}
+                                  {(props.onimushaAssistStatus.avgInferUs / 1000).toFixed(2)}ms
                                 </div>
                               </div>
                             ) : null}
